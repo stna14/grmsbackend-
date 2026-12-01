@@ -1,0 +1,54 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+*.secret
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Uploads
+uploads/
+uploaded_files/
+media/
+static/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Database
+*.sqlite3
+*.db
+
+# Logs
+*.log
+logs/
+
+# Test files
+test.pdf
+test.jpg
+downloaded.pdf
+downloaded_image.jpg
+*.tmp
+
+# Personal
+*.docx
+*.xlsx
+*.pdf
+*.zip
+*.tar.gz
