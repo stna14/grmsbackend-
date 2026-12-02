@@ -71,7 +71,7 @@ class EmployeePersonalInformation(Base):
     country_id = Column(CHAR(36), ForeignKey("countries.id"), nullable=True)
     region_name = Column(String(150), nullable=True)
     physical_address = Column(Text, nullable=True)
-    profile_photo_document_id = Column(CHAR(36), nullable=True)
+    profile_photo_document_id = Column(CHAR(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
