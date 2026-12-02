@@ -71,8 +71,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="JRMS Backend API",
-    description="Job Recruitment Management System",
+    title="GRMS Backend API",
+    description="Guard Recruitment Management System",
     version="2.0.0",
     lifespan=lifespan
 )
@@ -111,9 +111,10 @@ app.include_router(admin.router, prefix="/api/v1")
 
 @app.get("/")
 async def root():
-    return {"message": "JRMS API is running", "version": "2.0.0"}
+    return {"message": "GRMS API is running", "version": "2.0.0"}
 
 
-@app.get("/health")
+# 🚨 Fixed this route to accept both GET and HEAD requests
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     return {"status": "ok"}
