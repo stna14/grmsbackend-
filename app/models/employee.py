@@ -88,9 +88,9 @@ class EmployeeIdentification(Base):
 
     id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     employee_id = Column(CHAR(36), ForeignKey("guard_profiles.id"), nullable=False, unique=True)
-    nida_number = Column(String(100), nullable=True, unique=True)
-    nida_front_image = Column(String(500), nullable=True)
-    nida_back_image = Column(String(500), nullable=True)
+    id_type = Column(String(50), nullable=True)
+    id_number = Column(String(100), nullable=True, unique=True)
+    id_front_image = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

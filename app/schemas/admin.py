@@ -134,9 +134,9 @@ class AdminEmployeeDetail(AdminEmployeeListItem):
     date_of_birth: Optional[date] = None
     physical_address: Optional[str] = None
     profile_photo_document_id: Optional[str] = None
-    nida_number: Optional[str] = None
-    nida_front_image: Optional[str] = None
-    nida_back_image: Optional[str] = None
+    id_type: Optional[str] = None
+    id_number: Optional[str] = None
+    id_front_image: Optional[str] = None
     has_permit: Optional[bool] = None
     permit_number: Optional[str] = None
     verification_status: Optional[str] = None

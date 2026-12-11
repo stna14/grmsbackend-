@@ -20,7 +20,7 @@ from app.models.employee import (
 from app.models.configuration import Country
 from app.schemas.employee import (
     EmployeePersonalDetailsUpdate,
-    EmployeeNIDAUpdate,
+    GuardIdentificationUpdate,
     GuardPermitUpdate,
 )
 from app.services.verification_service import VerificationService
@@ -108,52 +108,42 @@ class EmployeeService:
         db.refresh(profile)
         return profile
 
-    # =====================================================================
-    # NIDA is now OPTIONAL – both number and images.
-    # =====================================================================
     @staticmethod
-    def save_nida(
+    def save_identification(
         db: Session,
         user_id: str,
-        data: EmployeeNIDAUpdate,
+        data: GuardIdentificationUpdate,
     ) -> EmployeeProfile:
         profile = EmployeeService.get_or_create_profile(db, user_id)
+        id_number = data.id_number.strip()
+        if not id_number:
+            raise HTTPException(400, "ID number cannot be empty")
 
-        # ✅ Uniqueness check only if a real NIDA number was supplied
-        if data.nida_number and data.nida_number.strip():
-            existing = db.query(EmployeeIdentification).filter(
-                EmployeeIdentification.nida_number == data.nida_number,
-                EmployeeIdentification.employee_id != profile.id,
-            ).first()
-            if existing:
-                raise HTTPException(400, "NIDA number already registered")
+        existing = db.query(EmployeeIdentification).filter(
+            EmployeeIdentification.id_number == id_number,
+            EmployeeIdentification.employee_id != profile.id,
+        ).first()
+        if existing:
+            raise HTTPException(400, "ID number already registered")
 
-        nida_info = db.query(EmployeeIdentification).filter(
+        identification = db.query(EmployeeIdentification).filter(
             EmployeeIdentification.employee_id == profile.id
         ).first()
 
-        if not nida_info:
-            nida_info = EmployeeIdentification(
+        if not identification:
+            identification = EmployeeIdentification(
                 id=str(uuid.uuid4()),
                 employee_id=profile.id,
-                nida_number=(
-                    data.nida_number
-                    if data.nida_number and data.nida_number.strip()
-                    else None
-                ),
-                nida_front_image=data.nida_front_image,
-                nida_back_image=data.nida_back_image,
+                id_type=data.id_type,
+                id_number=id_number,
+                id_front_image=data.id_front_image,
             )
-            db.add(nida_info)
+            db.add(identification)
         else:
-            if data.nida_number is not None:
-                nida_info.nida_number = (
-                    data.nida_number if data.nida_number.strip() else None
-                )
-            if data.nida_front_image is not None:
-                nida_info.nida_front_image = data.nida_front_image
-            if data.nida_back_image is not None:
-                nida_info.nida_back_image = data.nida_back_image
+            identification.id_type = data.id_type
+            identification.id_number = id_number
+            if data.id_front_image is not None:
+                identification.id_front_image = data.id_front_image
 
         profile.profile_completion_percent = EmployeeService.calculate_completion(
             profile.id, db
@@ -162,14 +152,10 @@ class EmployeeService:
         db.commit()
         db.refresh(profile)
 
-        # 🔔 Track NIDA number for admin verification (optional item)
-        if data.nida_number and data.nida_number.strip():
-            try:
-                VerificationService.upsert(
-                    db, user_id, "EMPLOYEE", "nida_number"
-                )
-            except Exception as e:
-                print(f"⚠️ Verification upsert failed (nida_number): {e}")
+        try:
+            VerificationService.upsert(db, user_id, "EMPLOYEE", "nida_number")
+        except Exception as e:
+            print(f"Verification upsert failed (nida_number): {e}")
 
         return profile
 
@@ -380,7 +366,7 @@ class EmployeeService:
             EmployeePersonalInformation.employee_id == profile.id
         ).first()
 
-        nida_info = db.query(EmployeeIdentification).filter(
+        identification = db.query(EmployeeIdentification).filter(
             EmployeeIdentification.employee_id == profile.id
         ).first()
 
@@ -430,14 +416,14 @@ class EmployeeService:
                 ),
             } if personal_info else None,
             "identification": {
-                "id": nida_info.id if nida_info else None,
-                "employee_id": nida_info.employee_id if nida_info else None,
-                "nida_number": nida_info.nida_number if nida_info else None,
-                "nida_front_image": nida_info.nida_front_image if nida_info else None,
-                "nida_back_image": nida_info.nida_back_image if nida_info else None,
-                "created_at": nida_info.created_at if nida_info else None,
-                "updated_at": nida_info.updated_at if nida_info else None,
-            } if nida_info else None,
+                "id": identification.id if identification else None,
+                "employee_id": identification.employee_id if identification else None,
+                "id_type": identification.id_type if identification else None,
+                "id_number": identification.id_number if identification else None,
+                "id_front_image": identification.id_front_image if identification else None,
+                "created_at": identification.created_at if identification else None,
+                "updated_at": identification.updated_at if identification else None,
+            } if identification else None,
             "permit_info": {
                 "id": permit_info.id if permit_info else None,
                 "employee_id": permit_info.employee_id if permit_info else None,

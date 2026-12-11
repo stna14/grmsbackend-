@@ -4,13 +4,13 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User, UserRole
-from app.models.employee import EmployeeProfile
+from app.models.employee import EmployeeProfile, EmployeeRegistrationStatus
 from app.services.employee_service import EmployeeService
 from app.services.verification_service import VerificationService
 
 from app.schemas.employee import (
     EmployeePersonalDetailsUpdate,
-    EmployeeNIDAUpdate,
+    GuardIdentificationUpdate,
     GuardPermitUpdate,
     EmployeeDocumentsUpdate,
     EmployeeProfileResponse,
@@ -75,16 +75,16 @@ async def save_personal_details(
     }
 
 # ============================================================
-# 3. NIDA INFORMATION (STEP 2)
+# 3. IDENTIFICATION (STEP 2)
 # ============================================================
-@router.post("/nida", response_model=dict)
-async def save_nida(
-    data: EmployeeNIDAUpdate,
+@router.post("/identification", response_model=dict)
+async def save_identification(
+    data: GuardIdentificationUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Save or update NIDA information (Step 2).
+    Save or update identification information (Step 2).
     """
     if current_user.role != UserRole.EMPLOYEE:
         raise HTTPException(
@@ -92,10 +92,10 @@ async def save_nida(
             detail="Only employees can access this endpoint"
         )
 
-    profile = EmployeeService.save_nida(db, current_user.id, data)
+    profile = EmployeeService.save_identification(db, current_user.id, data)
 
     return {
-        "message": "NIDA information saved successfully",
+        "message": "Identification information saved successfully",
         "profile_completion_percent": float(profile.profile_completion_percent),
         "registration_status": profile.registration_status.value
     }
@@ -208,9 +208,20 @@ async def get_registration_status(
     else:
         wizard_step = 6
 
+    registration_status = profile.registration_status
+    is_complete = (
+        registration_status != EmployeeRegistrationStatus.DRAFT
+        and (
+            registration_status in (
+                EmployeeRegistrationStatus.SUBMITTED,
+                EmployeeRegistrationStatus.APPROVED,
+            )
+            or percent >= 50
+        )
+    )
+
     return {
-        # ✅ PAYMENT IS ALWAYS CONSIDERED COMPLETE
-        "is_complete": True,
+        "is_complete": is_complete,
         "profile_completion_percent": percent,
         "registration_status": profile.registration_status.value,
         "wizard_step": wizard_step

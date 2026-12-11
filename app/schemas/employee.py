@@ -15,10 +15,10 @@ class EmployeePersonalDetailsUpdate(BaseModel):
     profile_photo_document_id: Optional[str] = None                 # stays optional
 
 
-class EmployeeNIDAUpdate(BaseModel):
-    nida_number: Optional[str] = Field(None, max_length=100)   # ✅ optional
-    nida_front_image: Optional[str] = None
-    nida_back_image: Optional[str] = None
+class GuardIdentificationUpdate(BaseModel):
+    id_type: str
+    id_number: str
+    id_front_image: Optional[str] = None
 
 
 class EmployeePersonalDetailsResponse(BaseModel):
@@ -40,12 +40,12 @@ class EmployeePersonalDetailsResponse(BaseModel):
         from_attributes = True
 
 
-class EmployeeNIDAResponse(BaseModel):
+class GuardIdentificationResponse(BaseModel):
     id: str
     employee_id: str
-    nida_number: Optional[str] = None
-    nida_front_image: Optional[str] = None
-    nida_back_image: Optional[str] = None
+    id_type: Optional[str] = None
+    id_number: Optional[str] = None
+    id_front_image: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -85,7 +85,7 @@ class EmployeeProfileResponse(BaseModel):
     payment_status: str
     profile_completion_percent: float
     personal_info: Optional[EmployeePersonalDetailsResponse] = None
-    identification: Optional[EmployeeNIDAResponse] = None
+    identification: Optional[GuardIdentificationResponse] = None
     permit_info: Optional[GuardPermitResponse] = None
     created_at: datetime
     updated_at: datetime

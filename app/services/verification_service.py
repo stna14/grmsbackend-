@@ -155,7 +155,7 @@ class VerificationService:
 
             has = {
                 "nida_number": bool(
-                    ident and ident.nida_number and ident.nida_number.strip()
+                    ident and ident.id_number and ident.id_number.strip()
                 ),
                 "cv": any(d.document_type_code == "cv" for d in docs),
                 "academic_certificate": any(
