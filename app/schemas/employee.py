@@ -22,6 +22,10 @@ class GuardIdentificationUpdate(BaseModel):
     id_front_image: Optional[str] = None
 
 
+class GuardSkillsUpdate(BaseModel):
+    skill_ids: List[str] = Field(default_factory=list)
+
+
 class EmployeePersonalDetailsResponse(BaseModel):
     id: str
     employee_id: str

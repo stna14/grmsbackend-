@@ -17,12 +17,16 @@ from app.models.employee import (
     EmployeeRegistrationStatus,
     EmployeeDocument,
     GuardUserFirearm,
+    GuardFirearm,
+    GuardSkill,
+    GuardUserSkill,
 )
 from app.models.configuration import Country
 from app.schemas.employee import (
     EmployeePersonalDetailsUpdate,
     GuardIdentificationUpdate,
     GuardPermitUpdate,
+    GuardSkillsUpdate,
 )
 from app.services.verification_service import VerificationService
 
@@ -313,6 +317,7 @@ class EmployeeService:
             permit_info.permit_number = permit_number
             permit_info.permit_expiry_date = data.permit_expiry_date
 
+        firearm_ids = list(dict.fromkeys(data.firearm_ids))
         db.query(GuardUserFirearm).filter(
             GuardUserFirearm.employee_id == profile.id
         ).delete(synchronize_session=False)
@@ -323,9 +328,10 @@ class EmployeeService:
                     employee_id=profile.id,
                     firearm_id=firearm_id,
                 )
-                for firearm_id in dict.fromkeys(data.firearm_ids)
+                for firearm_id in firearm_ids
             ]
         )
+        EmployeeService._sync_firearm_skills(db, profile.id)
 
         profile.profile_completion_percent = EmployeeService.calculate_completion(
             profile.id, db
@@ -333,6 +339,85 @@ class EmployeeService:
         db.commit()
         db.refresh(profile)
         return profile
+
+    @staticmethod
+    def save_skills(
+        db: Session,
+        user_id: str,
+        data: GuardSkillsUpdate,
+    ) -> EmployeeProfile:
+        profile = EmployeeService.get_or_create_profile(db, user_id)
+
+        db.query(GuardUserSkill).filter(
+            GuardUserSkill.employee_id == profile.id
+        ).delete(synchronize_session=False)
+        db.add_all(
+            [
+                GuardUserSkill(
+                    id=str(uuid.uuid4()),
+                    employee_id=profile.id,
+                    skill_id=skill_id,
+                )
+                for skill_id in dict.fromkeys(data.skill_ids)
+            ]
+        )
+        EmployeeService._sync_firearm_skills(db, profile.id)
+        db.commit()
+        db.refresh(profile)
+        return profile
+
+    @staticmethod
+    def _sync_firearm_skills(db: Session, employee_id: str) -> None:
+        firearm_names = [
+            name for (name,) in db.query(GuardFirearm.name).all()
+        ]
+        firearm_skill_ids = (
+            [
+                skill_id
+                for (skill_id,) in db.query(GuardSkill.id).filter(
+                    GuardSkill.name.in_(firearm_names)
+                ).all()
+            ]
+            if firearm_names
+            else []
+        )
+
+        if firearm_skill_ids:
+            db.query(GuardUserSkill).filter(
+                GuardUserSkill.employee_id == employee_id,
+                GuardUserSkill.skill_id.in_(firearm_skill_ids),
+            ).delete(synchronize_session=False)
+
+        selected_firearms = db.query(GuardFirearm).join(
+            GuardUserFirearm,
+            GuardUserFirearm.firearm_id == GuardFirearm.id,
+        ).filter(
+            GuardUserFirearm.employee_id == employee_id
+        ).all()
+
+        synced_skill_ids = set()
+        for firearm in selected_firearms:
+            skill = db.query(GuardSkill).filter(
+                GuardSkill.name == firearm.name
+            ).first()
+            if skill is None:
+                skill = GuardSkill(
+                    id=str(uuid.uuid4()),
+                    name=firearm.name,
+                    category="Firearms",
+                    is_active=True,
+                )
+                db.add(skill)
+
+            if skill.id not in synced_skill_ids:
+                db.add(
+                    GuardUserSkill(
+                        id=str(uuid.uuid4()),
+                        employee_id=employee_id,
+                        skill_id=skill.id,
+                    )
+                )
+                synced_skill_ids.add(skill.id)
 
     @staticmethod
     def calculate_completion(profile_id: str, db: Session) -> float:

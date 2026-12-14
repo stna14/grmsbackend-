@@ -14,7 +14,8 @@ from app.schemas.employee import (
     GuardPermitUpdate,
     EmployeeDocumentsUpdate,
     EmployeeProfileResponse,
-    EmployeePersonalDetailsResponse
+    EmployeePersonalDetailsResponse,
+    GuardSkillsUpdate,
 )
 from app.schemas.admin import AdminVerificationSummary
 
@@ -122,6 +123,30 @@ async def save_permit(
 
     return {
         "message": "Certificate of Competency information saved successfully",
+        "profile_completion_percent": float(profile.profile_completion_percent),
+        "registration_status": profile.registration_status.value
+    }
+
+# ============================================================
+# SKILLS
+# ============================================================
+@router.post("/skills", response_model=dict)
+async def save_skills(
+    data: GuardSkillsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Save or replace an employee's selected skills."""
+    if current_user.role != UserRole.EMPLOYEE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only employees can access this endpoint"
+        )
+
+    profile = EmployeeService.save_skills(db, current_user.id, data)
+
+    return {
+        "message": "Skills saved successfully",
         "profile_completion_percent": float(profile.profile_completion_percent),
         "registration_status": profile.registration_status.value
     }

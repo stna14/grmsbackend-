@@ -159,6 +159,31 @@ class GuardUserFirearm(Base):
     )
 
 
+class GuardSkill(Base):
+    __tablename__ = "guard_skills"
+
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String(100), nullable=False)
+    category = Column(String(100), nullable=True)
+    is_active = Column(Boolean, default=True)
+
+
+class GuardUserSkill(Base):
+    __tablename__ = "guard_user_skills"
+
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    employee_id = Column(
+        CHAR(36),
+        ForeignKey("guard_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    skill_id = Column(
+        CHAR(36),
+        ForeignKey("guard_skills.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+
 class EmployeeDocument(Base):
     __tablename__ = "guard_documents"
 

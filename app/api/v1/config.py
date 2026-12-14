@@ -4,7 +4,7 @@ from typing import Optional
 
 from app.core.database import get_db
 from app.models.configuration import Country, Region
-from app.models.employee import GuardFirearm
+from app.models.employee import GuardFirearm, GuardSkill
 
 router = APIRouter(prefix="/config", tags=["Configuration"])
 
@@ -63,3 +63,18 @@ async def get_firearms(db: Session = Depends(get_db)):
         GuardFirearm.is_active.is_(True)
     ).order_by(GuardFirearm.name).all()
     return [{"id": firearm.id, "name": firearm.name} for firearm in firearms]
+
+
+# ============================================================
+# SKILLS
+# ============================================================
+@router.get("/skills")
+async def get_skills(db: Session = Depends(get_db)):
+    """Get active skills for the employee profile."""
+    skills = db.query(GuardSkill).filter(
+        GuardSkill.is_active.is_(True)
+    ).order_by(GuardSkill.category, GuardSkill.name).all()
+    return [
+        {"id": skill.id, "name": skill.name, "category": skill.category}
+        for skill in skills
+    ]
