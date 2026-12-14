@@ -13,6 +13,7 @@ class EmployeePersonalDetailsUpdate(BaseModel):
     region_name: str = Field(..., min_length=1, max_length=150)     # ← was Optional
     physical_address: str = Field(..., min_length=1)                # ← was Optional
     profile_photo_document_id: Optional[str] = None                 # stays optional
+    years_of_experience: int = 0
 
 
 class GuardIdentificationUpdate(BaseModel):
@@ -34,6 +35,7 @@ class EmployeePersonalDetailsResponse(BaseModel):
     region_name: Optional[str] = None
     physical_address: Optional[str] = None
     profile_photo_document_id: Optional[str] = None
+    years_of_experience: int = 0
     profile_completion_percent: float = 0
 
     class Config:
@@ -56,6 +58,7 @@ class GuardIdentificationResponse(BaseModel):
 class GuardPermitUpdate(BaseModel):
     has_permit: bool
     permit_number: Optional[str] = Field(None, max_length=100)
+    permit_expiry_date: Optional[date] = None
 
     @model_validator(mode="after")
     def require_permit_number_when_permitted(self):
@@ -69,6 +72,7 @@ class GuardPermitResponse(BaseModel):
     employee_id: str
     has_permit: bool
     permit_number: Optional[str] = None
+    permit_expiry_date: Optional[date] = None
     created_at: datetime
     updated_at: datetime
 

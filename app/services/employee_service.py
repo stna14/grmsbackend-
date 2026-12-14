@@ -87,6 +87,7 @@ class EmployeeService:
                 region_name=data.region_name,
                 physical_address=data.physical_address,
                 profile_photo_document_id=data.profile_photo_document_id,
+                years_of_experience=data.years_of_experience,
             )
             db.add(personal_info)
         else:
@@ -99,6 +100,7 @@ class EmployeeService:
             personal_info.region_name = data.region_name
             personal_info.physical_address = data.physical_address
             personal_info.profile_photo_document_id = data.profile_photo_document_id
+            personal_info.years_of_experience = data.years_of_experience
 
         profile.profile_completion_percent = EmployeeService.calculate_completion(
             profile.id, db
@@ -302,11 +304,13 @@ class EmployeeService:
                 employee_id=profile.id,
                 has_permit=data.has_permit,
                 permit_number=permit_number,
+                permit_expiry_date=data.permit_expiry_date,
             )
             db.add(permit_info)
         else:
             permit_info.has_permit = data.has_permit
             permit_info.permit_number = permit_number
+            permit_info.permit_expiry_date = data.permit_expiry_date
 
         profile.profile_completion_percent = EmployeeService.calculate_completion(
             profile.id, db
@@ -414,6 +418,9 @@ class EmployeeService:
                 "profile_photo_document_id": (
                     personal_info.profile_photo_document_id if personal_info else None
                 ),
+                "years_of_experience": (
+                    personal_info.years_of_experience if personal_info else 0
+                ),
             } if personal_info else None,
             "identification": {
                 "id": identification.id if identification else None,
@@ -429,6 +436,9 @@ class EmployeeService:
                 "employee_id": permit_info.employee_id if permit_info else None,
                 "has_permit": permit_info.has_permit if permit_info else None,
                 "permit_number": permit_info.permit_number if permit_info else None,
+                "permit_expiry_date": (
+                    permit_info.permit_expiry_date if permit_info else None
+                ),
                 "created_at": permit_info.created_at if permit_info else None,
                 "updated_at": permit_info.updated_at if permit_info else None,
             } if permit_info else None,

@@ -101,7 +101,7 @@ async def save_identification(
     }
 
 # ============================================================
-# 4. WEAPON PERMIT (STEP 3)
+# 4. CERTIFICATE OF COMPETENCY (STEP 3)
 # ============================================================
 @router.post("/permit", response_model=dict)
 async def save_permit(
@@ -110,7 +110,7 @@ async def save_permit(
     db: Session = Depends(get_db)
 ):
     """
-    Save or update weapon permit information (Step 3).
+    Save or update Certificate of Competency information (Step 3).
     """
     if current_user.role != UserRole.EMPLOYEE:
         raise HTTPException(
@@ -121,7 +121,7 @@ async def save_permit(
     profile = EmployeeService.save_permit(db, current_user.id, data)
 
     return {
-        "message": "Permit information saved successfully",
+        "message": "Certificate of Competency information saved successfully",
         "profile_completion_percent": float(profile.profile_completion_percent),
         "registration_status": profile.registration_status.value
     }

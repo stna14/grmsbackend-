@@ -1,4 +1,15 @@
-from sqlalchemy import Column, String, DateTime, Boolean, Enum, ForeignKey, Text, Date, DECIMAL
+from sqlalchemy import (
+    Column,
+    String,
+    DateTime,
+    Boolean,
+    Enum,
+    ForeignKey,
+    Text,
+    Date,
+    DECIMAL,
+    Integer,
+)
 from sqlalchemy.dialects.mysql import CHAR
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -72,6 +83,7 @@ class EmployeePersonalInformation(Base):
     region_name = Column(String(150), nullable=True)
     physical_address = Column(Text, nullable=True)
     profile_photo_document_id = Column(String(500), nullable=True)
+    years_of_experience = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -108,6 +120,7 @@ class GuardPermit(Base):
     employee_id = Column(CHAR(36), ForeignKey("guard_profiles.id"), nullable=False, unique=True)
     has_permit = Column(Boolean, nullable=False, default=False)
     permit_number = Column(String(100), nullable=True, unique=True)
+    permit_expiry_date = Column(Date, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
