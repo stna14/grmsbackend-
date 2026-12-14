@@ -9,6 +9,7 @@ from sqlalchemy import (
     Date,
     DECIMAL,
     Integer,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.mysql import CHAR
 from sqlalchemy.orm import relationship
@@ -128,6 +129,33 @@ class GuardPermit(Base):
         "EmployeeProfile",
         foreign_keys=[employee_id],
         overlaps="permit_info,profile"
+    )
+
+
+class GuardFirearm(Base):
+    __tablename__ = "guard_firearms"
+
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String(100), nullable=False)
+    is_active = Column(Boolean, default=True)
+
+
+class GuardUserFirearm(Base):
+    __tablename__ = "guard_user_firearms"
+    __table_args__ = (
+        UniqueConstraint("employee_id", "firearm_id", name="uq_guard_firearm"),
+    )
+
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    employee_id = Column(
+        CHAR(36),
+        ForeignKey("guard_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    firearm_id = Column(
+        CHAR(36),
+        ForeignKey("guard_firearms.id", ondelete="CASCADE"),
+        nullable=False,
     )
 
 

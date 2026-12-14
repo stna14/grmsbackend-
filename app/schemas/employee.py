@@ -59,6 +59,7 @@ class GuardPermitUpdate(BaseModel):
     has_permit: bool
     permit_number: Optional[str] = Field(None, max_length=100)
     permit_expiry_date: Optional[date] = None
+    firearm_ids: List[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def require_permit_number_when_permitted(self):

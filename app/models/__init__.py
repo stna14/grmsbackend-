@@ -18,6 +18,8 @@ from app.models.employee import (
     EmployeePersonalInformation,
     EmployeeIdentification,
     GuardPermit,
+    GuardFirearm,
+    GuardUserFirearm,
     EmployeeDocument,
     EmployeeRegistrationStatus
 )
@@ -51,6 +53,8 @@ __all__ = [
     'EmployeePersonalInformation',
     'EmployeeIdentification',
     'GuardPermit',
+    'GuardFirearm',
+    'GuardUserFirearm',
     'EmployeeDocument',
     'EmployeeRegistrationStatus',
     'EmployerProfile',                  # 👈 ADDED

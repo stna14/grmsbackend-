@@ -16,6 +16,7 @@ from app.models.employee import (
     GuardPermit,
     EmployeeRegistrationStatus,
     EmployeeDocument,
+    GuardUserFirearm,
 )
 from app.models.configuration import Country
 from app.schemas.employee import (
@@ -311,6 +312,20 @@ class EmployeeService:
             permit_info.has_permit = data.has_permit
             permit_info.permit_number = permit_number
             permit_info.permit_expiry_date = data.permit_expiry_date
+
+        db.query(GuardUserFirearm).filter(
+            GuardUserFirearm.employee_id == profile.id
+        ).delete(synchronize_session=False)
+        db.add_all(
+            [
+                GuardUserFirearm(
+                    id=str(uuid.uuid4()),
+                    employee_id=profile.id,
+                    firearm_id=firearm_id,
+                )
+                for firearm_id in dict.fromkeys(data.firearm_ids)
+            ]
+        )
 
         profile.profile_completion_percent = EmployeeService.calculate_completion(
             profile.id, db

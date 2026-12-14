@@ -4,6 +4,7 @@ from typing import Optional
 
 from app.core.database import get_db
 from app.models.configuration import Country, Region
+from app.models.employee import GuardFirearm
 
 router = APIRouter(prefix="/config", tags=["Configuration"])
 
@@ -50,3 +51,15 @@ async def get_regions(
         {"id": r.id, "name": r.name, "country_id": r.country_id}
         for r in regions
     ]
+
+
+# ============================================================
+# FIREARMS
+# ============================================================
+@router.get("/firearms")
+async def get_firearms(db: Session = Depends(get_db)):
+    """Get active firearms for the permit-step selector."""
+    firearms = db.query(GuardFirearm).filter(
+        GuardFirearm.is_active.is_(True)
+    ).order_by(GuardFirearm.name).all()
+    return [{"id": firearm.id, "name": firearm.name} for firearm in firearms]
