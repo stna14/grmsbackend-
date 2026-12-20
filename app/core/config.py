@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     SMS_API_TOKEN: str
     SMS_SENDER_ID: str
 
+    # Google Gemini
+    GEMINI_API_KEY: str
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
     # Cloudflare R2 (file storage)
     R2_ACCESS_KEY_ID: str = ""
     R2_SECRET_ACCESS_KEY: str = ""

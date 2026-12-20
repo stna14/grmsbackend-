@@ -37,6 +37,7 @@ from app.models.notification import Notification
 from app.models.verification_item import VerificationItem     # 👈 ADDED
 from app.models.device_token import DeviceToken              # 👈 ADDED (FCM)
 from app.models.subscription import Subscription, SubscriptionStatus, SubscriptionTier
+from app.models.support import GuardSupportKnowledgeBase, GuardSupportChatLog
 
 __all__ = [
     'User',
@@ -77,4 +78,6 @@ __all__ = [
     'Subscription',
     'SubscriptionStatus',
     'SubscriptionTier',
+    'GuardSupportKnowledgeBase',
+    'GuardSupportChatLog',
 ]

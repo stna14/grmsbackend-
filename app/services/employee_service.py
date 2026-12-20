@@ -346,6 +346,9 @@ class EmployeeService:
         user_id: str,
         data: GuardSkillsUpdate,
     ) -> EmployeeProfile:
+        unique_skill_ids = list(
+            dict.fromkeys(skill_id for skill_id in data.skill_ids if skill_id)
+        )
         profile = EmployeeService.get_or_create_profile(db, user_id)
 
         db.query(GuardUserSkill).filter(
@@ -358,7 +361,7 @@ class EmployeeService:
                     employee_id=profile.id,
                     skill_id=skill_id,
                 )
-                for skill_id in dict.fromkeys(data.skill_ids)
+                for skill_id in unique_skill_ids
             ]
         )
         EmployeeService._sync_firearm_skills(db, profile.id)

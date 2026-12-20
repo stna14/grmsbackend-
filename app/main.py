@@ -21,6 +21,7 @@ from app.api.v1.saved_jobs import router as saved_jobs_router
 from app.api.v1.employer import router as employer_router
 from app.api.v1.notifications import router as notifications_router  # 👈 ADDED
 from app.api.v1.subscriptions import router as subscriptions_router
+from app.api.v1.support import router as support_router
 
 # Import models so SQLAlchemy registers them before creation
 from app.models.user import User
@@ -46,6 +47,7 @@ from app.models.employer import (
     EmployerIndividualProfile
 )
 from app.models.notification import Notification
+from app.models.support import GuardSupportKnowledgeBase, GuardSupportChatLog
 
 
 # ============================================================
@@ -104,6 +106,7 @@ app.include_router(saved_jobs_router, prefix="/api/v1")
 app.include_router(employer_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")  # 👈 ADDED
 app.include_router(subscriptions_router, prefix="/api/v1")
+app.include_router(support_router, prefix="/api/v1")
 
 from app.api.v1 import admin
 app.include_router(admin.router, prefix="/api/v1")
