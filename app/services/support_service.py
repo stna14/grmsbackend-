@@ -1,9 +1,8 @@
 import logging
 import uuid
 
+import httpx
 from fastapi import HTTPException
-from google import genai
-from google.genai import errors
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -28,20 +27,27 @@ def get_ai_reply(db: Session, user_id: str, message: str) -> str:
         f"User Question: {message}"
     )
 
-    client = genai.Client(api_key=settings.GEMINI_API_KEY)
     try:
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{settings.GEMINI_MODEL}:generateContent"
         )
-    except errors.APIError as exc:
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": settings.GEMINI_API_KEY,
+        }
+        payload = {"contents": [{"parts": [{"text": prompt}]}]}
+        response = httpx.post(url, json=payload, headers=headers, timeout=30)
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
         logger.exception("Gemini support request failed")
         raise HTTPException(
             status_code=502,
             detail="The support service is temporarily unavailable.",
         ) from exc
 
-    reply = response.text
+    data = response.json()
+    reply = data["candidates"][0]["content"]["parts"][0]["text"]
     if not reply or not reply.strip():
         raise HTTPException(
             status_code=502,
