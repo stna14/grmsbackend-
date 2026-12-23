@@ -40,7 +40,7 @@ class VerificationService:
     EMPLOYER_DOC_NIDA_NUMBER = "nida_number"
 
     REQUIRED_BY_ROLE = {
-        "EMPLOYEE": set(),
+        "EMPLOYEE": {EMP_DOC_PERMIT_NUMBER, EMP_DOC_PERMIT_IMAGE},
         "EMPLOYER": {EMPLOYER_DOC_BUSINESS_LICENSE},
     }
 

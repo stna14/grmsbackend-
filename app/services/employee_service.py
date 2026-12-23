@@ -292,6 +292,7 @@ class EmployeeService:
         data: GuardPermitUpdate,
     ) -> EmployeeProfile:
         profile = EmployeeService.get_or_create_profile(db, user_id)
+        verification_user_id = profile.user_id
         permit_info = db.query(GuardPermit).filter(
             GuardPermit.employee_id == profile.id
         ).first()
@@ -358,7 +359,7 @@ class EmployeeService:
             verification_types.append("firearms")
         for document_type in verification_types:
             VerificationService.upsert(
-                db, user_id, "EMPLOYEE", document_type
+                db, verification_user_id, "EMPLOYEE", document_type
             )
 
         return profile
