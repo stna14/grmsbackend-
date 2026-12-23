@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -28,6 +28,7 @@ from app.models.job import Job, JobStatus
 from app.models.job_application import JobApplication, ApplicationStatus
 from app.models.configuration import Country
 from app.models.verification_item import VerificationItem
+from app.models.support import GuardSupportChatLog
 from app.schemas.job import JobListResponse
 from app.schemas.admin import (
     AdminEmployerListItem,
@@ -47,6 +48,7 @@ from app.schemas.admin import (
     AdminUserStatusUpdate,
     AdminVerificationItem,
     AdminVerificationSummary,
+    AdminSupportChatLog,
     AdminVerificationAction,
     AdminVerificationActionResponse,
 )
@@ -55,6 +57,37 @@ from app.services.notification_service import NotificationService
 from app.services.verification_service import VerificationService
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
+
+
+@router.get("/support-logs", response_model=List[AdminSupportChatLog])
+async def list_support_logs_for_admin(
+    limit: int = Query(default=100, ge=1, le=500),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin access required")
+
+    rows = (
+        db.query(GuardSupportChatLog, User.email)
+        .join(User, User.id == GuardSupportChatLog.user_id)
+        .order_by(GuardSupportChatLog.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    return [
+        AdminSupportChatLog(
+            id=chat_log.id,
+            user_id=chat_log.user_id,
+            user_role=chat_log.user_role,
+            email=email,
+            message=chat_log.message,
+            ai_response=chat_log.ai_response,
+            is_answered=chat_log.is_answered,
+            created_at=chat_log.created_at,
+        )
+        for chat_log, email in rows
+    ]
 
 
 # ============================================================

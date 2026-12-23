@@ -273,6 +273,17 @@ class AdminVerificationSummary(BaseModel):
     documents: List[AdminVerificationItem] = []
 
 
+class AdminSupportChatLog(BaseModel):
+    id: str
+    user_id: str
+    user_role: str
+    email: Optional[str] = None
+    message: str
+    ai_response: str
+    is_answered: bool
+    created_at: datetime
+
+
 class AdminVerificationAction(BaseModel):
     reason: Optional[str] = None                 # required when rejecting
 
