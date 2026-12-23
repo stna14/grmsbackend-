@@ -21,6 +21,8 @@ from app.models.employee import (
     EmployeeDocument,
     GuardUserFirearm,
     GuardFirearm,
+    GuardUserSkill,
+    GuardSkill,
 )
 from app.models.job import Job, JobStatus
 from app.models.job_application import JobApplication, ApplicationStatus
@@ -413,6 +415,13 @@ def _employee_to_detail(db: Session, emp: EmployeeProfile) -> AdminEmployeeDetai
         .all()
     )
     firearms = [row[0] for row in firearms_rows]
+    skill_rows = (
+        db.query(GuardSkill.name)
+        .join(GuardUserSkill, GuardUserSkill.skill_id == GuardSkill.id)
+        .filter(GuardUserSkill.employee_id == emp.id)
+        .all()
+    )
+    skills = [row[0] for row in skill_rows]
     doc_rows = (
         db.query(EmployeeDocument)
         .filter(EmployeeDocument.employee_id == emp.id)
@@ -486,6 +495,7 @@ def _employee_to_detail(db: Session, emp: EmployeeProfile) -> AdminEmployeeDetai
         permit_image=permit.permit_image if permit else None,
         permit_expiry_date=permit.permit_expiry_date if permit else None,
         firearms=firearms,
+        skills=skills,
         verification_status=emp.verification_status,
         payment_status=emp.payment_status,
         documents=documents,

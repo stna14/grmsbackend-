@@ -516,6 +516,14 @@ class EmployeeService:
         )
         firearms = [row[0] for row in firearm_rows]
 
+        skill_rows = (
+            db.query(GuardSkill.name)
+            .join(GuardUserSkill, GuardUserSkill.skill_id == GuardSkill.id)
+            .filter(GuardUserSkill.employee_id == profile.id)
+            .all()
+        )
+        skills = [row[0] for row in skill_rows]
+
         documents = db.query(EmployeeDocument).filter(
             EmployeeDocument.employee_id == profile.id
         ).all()
@@ -582,6 +590,7 @@ class EmployeeService:
                 "created_at": permit_info.created_at if permit_info else None,
                 "updated_at": permit_info.updated_at if permit_info else None,
             } if permit_info else None,
+            "skills": skills,
             "documents": [
                 {
                     "id": d.id,
