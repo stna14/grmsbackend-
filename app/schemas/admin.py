@@ -122,6 +122,17 @@ class AdminEmployeeApplicationStats(BaseModel):
     withdrawn: int = 0
 
 
+class AdminEmployeePersonalInfo(BaseModel):
+    name: Optional[str] = None
+    date_of_birth: Optional[date] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    country_name: Optional[str] = None
+    region_name: Optional[str] = None
+    physical_address: Optional[str] = None
+    years_of_experience: int = 0
+
+
 # ============================================================
 # EMPLOYEE — DETAIL
 # ============================================================
@@ -131,6 +142,7 @@ class AdminEmployeeDetail(AdminEmployeeListItem):
     user_id: Optional[str] = None
     account_status: Optional[str] = None
 
+    personal_info: Optional[AdminEmployeePersonalInfo] = None
     date_of_birth: Optional[date] = None
     physical_address: Optional[str] = None
     profile_photo_document_id: Optional[str] = None

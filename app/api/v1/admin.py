@@ -39,6 +39,7 @@ from app.schemas.admin import (
     AdminEmployeeDocument,
     AdminEmployeeApplication,
     AdminEmployeeApplicationStats,
+    AdminEmployeePersonalInfo,
     AdminJobCreateRequest,
     AdminApplicationListItem,
     AdminApplicationDetail,
@@ -484,6 +485,24 @@ def _employee_to_detail(db: Session, emp: EmployeeProfile) -> AdminEmployeeDetai
             if emp.user and emp.user.account_status
             else None
         ),
+        personal_info=(
+            AdminEmployeePersonalInfo(
+                name=personal.full_name,
+                date_of_birth=personal.date_of_birth,
+                email=personal.email or (emp.user.email if emp.user else None),
+                phone=personal.phone or (emp.user.phone if emp.user else None),
+                country_name=(
+                    personal.country.name
+                    if personal.country
+                    else None
+                ),
+                region_name=personal.region_name,
+                physical_address=personal.physical_address,
+                years_of_experience=personal.years_of_experience or 0,
+            )
+            if personal
+            else None
+        ),
         date_of_birth=personal.date_of_birth if personal else None,
         physical_address=personal.physical_address if personal else None,
         profile_photo_document_id=personal.profile_photo_document_id if personal else None,
@@ -824,6 +843,7 @@ def _application_to_detail(db: Session, app: JobApplication) -> AdminApplication
     base = _application_to_list_item(app)
     emp_profile = app.employee
     personal = emp_profile.personal_info if emp_profile else None
+    permit = emp_profile.permit_info if emp_profile else None
     job = app.job
 
     return AdminApplicationDetail(
