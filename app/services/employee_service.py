@@ -504,6 +504,17 @@ class EmployeeService:
             GuardPermit.employee_id == profile.id
         ).first()
 
+        firearm_rows = (
+            db.query(GuardFirearm.name)
+            .join(
+                GuardUserFirearm,
+                GuardUserFirearm.firearm_id == GuardFirearm.id,
+            )
+            .filter(GuardUserFirearm.employee_id == profile.id)
+            .all()
+        )
+        firearms = [row[0] for row in firearm_rows]
+
         documents = db.query(EmployeeDocument).filter(
             EmployeeDocument.employee_id == profile.id
         ).all()
@@ -566,6 +577,7 @@ class EmployeeService:
                 "permit_expiry_date": (
                     permit_info.permit_expiry_date if permit_info else None
                 ),
+                "firearms": firearms,
                 "created_at": permit_info.created_at if permit_info else None,
                 "updated_at": permit_info.updated_at if permit_info else None,
             } if permit_info else None,

@@ -141,6 +141,7 @@ class AdminEmployeeDetail(AdminEmployeeListItem):
     permit_number: Optional[str] = None
     permit_image: Optional[str] = None
     permit_expiry_date: Optional[date] = None
+    firearms: List[str] = []
     verification_status: Optional[str] = None
     payment_status: Optional[str] = None
     documents: List[AdminEmployeeDocument] = []
