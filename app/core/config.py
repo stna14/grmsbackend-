@@ -36,7 +36,6 @@ class Settings(BaseSettings):
 
     # Google Gemini
     GEMINI_API_KEY: str
-    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     # Cloudflare R2 (file storage)
     R2_ACCESS_KEY_ID: str = ""
