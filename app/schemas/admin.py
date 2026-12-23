@@ -178,6 +178,7 @@ class AdminJobCreateRequest(BaseModel):
     total_vacancies: int
     application_deadline: date
     employment_type: str = "full_time"
+    required_skills: Optional[List[str]] = None
 
 
 # ============================================================

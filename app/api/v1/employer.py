@@ -315,6 +315,7 @@ async def create_job(
     return {
         "id": job.id,
         "job_reference": job.job_reference,
+        "required_skills": job.required_skills,
         "message": "Job created successfully"
     }
 
@@ -387,6 +388,7 @@ async def update_job(
     return {
         "id": job.id,
         "job_reference": job.job_reference,
+        "required_skills": job.required_skills,
         "message": "Job updated successfully"
     }
 

@@ -683,6 +683,7 @@ async def create_job_as_admin(
                 if data.requirements_description
                 else None
             ),
+            required_skills=data.required_skills,
             employment_type=data.employment_type,
             status=JobStatus.REVIEW.value,
         )
@@ -713,6 +714,7 @@ async def create_job_as_admin(
         "job_reference": job.job_reference,
         "title": job.title,
         "company_name": job.company_name,
+        "required_skills": job.required_skills,
         "status": (
             job.status.value if hasattr(job.status, "value") else job.status
         ),
@@ -800,6 +802,7 @@ async def get_job_detail_for_admin(
         "employer_reference": employer_ref,
         "description": job.job_summary,
         "requirements_description": job.requirements_description,
+        "required_skills": job.required_skills,
         "country_id": job.country_id,
         "country_name": job.country.name if job.country else None,
         "region_name": job.region.name if job.region else job.region_name,

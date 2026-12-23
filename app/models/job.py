@@ -1,10 +1,11 @@
-from sqlalchemy import Column, String, DateTime, Integer, ForeignKey, Text, Date, Enum
+from sqlalchemy import Column, String, DateTime, Integer, ForeignKey, Text, Date, Enum, JSON
 from sqlalchemy.dialects.mysql import CHAR
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 import uuid
 from datetime import datetime
 import enum
+from typing import List, Optional
 
 
 # ✅ Status: only draft, review, published
@@ -52,6 +53,7 @@ class Job(Base):
 
     job_summary = Column(Text, nullable=False)
     requirements_description = Column(Text, nullable=True)
+    required_skills: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True)
 
     # ✅ FIXED: use values_callable to store enum values (not names)
     employment_type = Column(

@@ -121,6 +121,7 @@ class JobService:
                 application_deadline=data.application_deadline,
                 job_summary=data.description,
                 requirements_description=data.requirements_description,
+                required_skills=data.required_skills,
                 employment_type=data.employment_type.value,
                 status=data.status.value
             )
@@ -202,6 +203,7 @@ class JobService:
                 "total_vacancies": job.total_vacancies,
                 "application_deadline": job.application_deadline,
                 "employment_type": job.employment_type.value,
+                "required_skills": job.required_skills,
                 "created_at": job.created_at,
                 "updated_at": job.updated_at,
             })
@@ -241,6 +243,7 @@ class JobService:
             "application_deadline": job.application_deadline,
             "employment_type": job.employment_type.value,
             "requirements_description": job.requirements_description,
+            "required_skills": job.required_skills,
             "status": job.status.value,
             "published_at": job.published_at,
             "created_at": job.created_at,
@@ -393,6 +396,7 @@ class JobService:
                 "remaining_vacancies": job.remaining_vacancies,
                 "application_deadline": job.application_deadline,
                 "employment_type": job.employment_type.value,
+                "required_skills": job.required_skills,
                 "published_at": job.published_at,
             })
         return {"jobs": result, "total": total, "limit": limit, "offset": offset}
@@ -439,6 +443,7 @@ class JobService:
             "employment_type": job.employment_type.value,
             "job_summary": job.job_summary,
             "requirements_description": job.requirements_description,
+            "required_skills": job.required_skills,
             "status": job.status.value,
             "published_at": job.published_at,
             "created_at": job.created_at,
@@ -479,6 +484,7 @@ class JobService:
                 "remaining_vacancies": job.remaining_vacancies or 0,
                 "application_deadline": job.application_deadline,
                 "employment_type": employment_val,
+                "required_skills": job.required_skills,
                 "status": status_val,
                 "published_at": job.published_at,
                 "created_at": job.created_at,

@@ -32,6 +32,7 @@ class EmployerJobCreateRequest(BaseModel):
     total_vacancies: int = Field(..., ge=1, le=1000)
     application_deadline: date
     requirements_description: Optional[str] = None
+    required_skills: Optional[List[str]] = None
     employment_type: EmploymentTypeEnum = EmploymentTypeEnum.FULL_TIME
     status: JobStatusEnum = JobStatusEnum.DRAFT
 
@@ -46,6 +47,7 @@ class EmployerJobUpdateRequest(BaseModel):
     total_vacancies: Optional[int] = Field(None, ge=1, le=1000)
     application_deadline: Optional[date] = None
     requirements_description: Optional[str] = None
+    required_skills: Optional[List[str]] = None
     employment_type: Optional[EmploymentTypeEnum] = None
     status: Optional[JobStatusEnum] = None
 
@@ -71,6 +73,7 @@ class EmployerJobListItem(BaseModel):
     total_vacancies: int
     application_deadline: date
     employment_type: str
+    required_skills: Optional[List[str]] = None
     created_at: datetime
     updated_at: datetime
 
@@ -95,6 +98,7 @@ class EmployerJobDetailResponse(BaseModel):
     application_deadline: date
     employment_type: str
     requirements_description: Optional[str] = None
+    required_skills: Optional[List[str]] = None
     status: str
     published_at: Optional[datetime] = None
     created_at: datetime
@@ -125,6 +129,7 @@ class JobListResponse(BaseModel):
     remaining_vacancies: int
     application_deadline: date
     employment_type: str
+    required_skills: Optional[List[str]] = None
     status: Optional[str] = None
     published_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
@@ -151,6 +156,7 @@ class JobResponse(BaseModel):
     employment_type: str
     job_summary: str
     requirements_description: Optional[str] = None
+    required_skills: Optional[List[str]] = None
     status: str
     published_at: Optional[datetime] = None
     created_at: datetime
