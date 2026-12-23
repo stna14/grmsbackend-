@@ -159,10 +159,16 @@ class EmployeeService:
         db.commit()
         db.refresh(profile)
 
-        try:
-            VerificationService.upsert(db, user_id, "EMPLOYEE", "nida_number")
-        except Exception as e:
-            print(f"Verification upsert failed (nida_number): {e}")
+        verification_types = ["nida_number"]
+        if data.id_front_image:
+            verification_types.append("id_front_image")
+        for document_type in verification_types:
+            try:
+                VerificationService.upsert(
+                    db, user_id, "EMPLOYEE", document_type
+                )
+            except Exception as e:
+                print(f"Verification upsert failed ({document_type}): {e}")
 
         return profile
 
@@ -309,12 +315,14 @@ class EmployeeService:
                 employee_id=profile.id,
                 has_permit=data.has_permit,
                 permit_number=permit_number,
+                permit_image=data.permit_image,
                 permit_expiry_date=data.permit_expiry_date,
             )
             db.add(permit_info)
         else:
             permit_info.has_permit = data.has_permit
             permit_info.permit_number = permit_number
+            permit_info.permit_image = data.permit_image
             permit_info.permit_expiry_date = data.permit_expiry_date
 
         firearm_ids = list(dict.fromkeys(data.firearm_ids))
@@ -338,6 +346,21 @@ class EmployeeService:
         )
         db.commit()
         db.refresh(profile)
+
+        verification_types = []
+        if permit_number:
+            verification_types.append("permit_number")
+        if data.permit_image and data.permit_image.strip():
+            verification_types.append("permit_image")
+        if data.permit_expiry_date is not None:
+            verification_types.append("permit_expiry_date")
+        if firearm_ids:
+            verification_types.append("firearms")
+        for document_type in verification_types:
+            VerificationService.upsert(
+                db, user_id, "EMPLOYEE", document_type
+            )
+
         return profile
 
     @staticmethod
@@ -539,6 +562,7 @@ class EmployeeService:
                 "employee_id": permit_info.employee_id if permit_info else None,
                 "has_permit": permit_info.has_permit if permit_info else None,
                 "permit_number": permit_info.permit_number if permit_info else None,
+                "permit_image": permit_info.permit_image if permit_info else None,
                 "permit_expiry_date": (
                     permit_info.permit_expiry_date if permit_info else None
                 ),

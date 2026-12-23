@@ -16,7 +16,9 @@ class VerificationService:
       EMPLOYER: business_license (company)
 
     Optional documents (tracked, but don't block full verification):
-      EMPLOYEE: nida_number, cv, academic_certificate, trade_certificate
+      EMPLOYEE: nida_number, id_front_image, permit_number, permit_image,
+                permit_expiry_date, firearms, cv, academic_certificate,
+                trade_certificate
       EMPLOYER: nida_number
     """
 
@@ -25,6 +27,11 @@ class VerificationService:
     # ============================================================
 
     EMP_DOC_NIDA_NUMBER = "nida_number"
+    EMP_DOC_ID_FRONT_IMAGE = "id_front_image"
+    EMP_DOC_PERMIT_NUMBER = "permit_number"
+    EMP_DOC_PERMIT_IMAGE = "permit_image"
+    EMP_DOC_PERMIT_EXPIRY_DATE = "permit_expiry_date"
+    EMP_DOC_FIREARMS = "firearms"
     EMP_DOC_CV = "cv"
     EMP_DOC_ACADEMIC = "academic_certificate"
     EMP_DOC_TRADE = "trade_certificate"
@@ -39,6 +46,11 @@ class VerificationService:
 
     ALL_EMPLOYEE_TYPES = [
         EMP_DOC_NIDA_NUMBER,
+        EMP_DOC_ID_FRONT_IMAGE,
+        EMP_DOC_PERMIT_NUMBER,
+        EMP_DOC_PERMIT_IMAGE,
+        EMP_DOC_PERMIT_EXPIRY_DATE,
+        EMP_DOC_FIREARMS,
         EMP_DOC_CV,
         EMP_DOC_ACADEMIC,
         EMP_DOC_TRADE,

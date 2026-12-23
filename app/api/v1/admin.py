@@ -471,6 +471,8 @@ def _employee_to_detail(db: Session, emp: EmployeeProfile) -> AdminEmployeeDetai
         id_front_image=ident.id_front_image if ident else None,
         has_permit=permit.has_permit if permit else None,
         permit_number=permit.permit_number if permit else None,
+        permit_image=permit.permit_image if permit else None,
+        permit_expiry_date=permit.permit_expiry_date if permit else None,
         verification_status=emp.verification_status,
         payment_status=emp.payment_status,
         documents=documents,

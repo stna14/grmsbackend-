@@ -121,6 +121,7 @@ class GuardPermit(Base):
     employee_id = Column(CHAR(36), ForeignKey("guard_profiles.id"), nullable=False, unique=True)
     has_permit = Column(Boolean, nullable=False, default=False)
     permit_number = Column(String(100), nullable=True, unique=True)
+    permit_image = Column(String(500), nullable=True)
     permit_expiry_date = Column(Date, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

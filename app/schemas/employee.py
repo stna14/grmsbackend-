@@ -62,6 +62,7 @@ class GuardIdentificationResponse(BaseModel):
 class GuardPermitUpdate(BaseModel):
     has_permit: bool
     permit_number: Optional[str] = Field(None, max_length=100)
+    permit_image: Optional[str] = None
     permit_expiry_date: Optional[date] = None
     firearm_ids: List[str] = Field(default_factory=list)
 
@@ -77,6 +78,7 @@ class GuardPermitResponse(BaseModel):
     employee_id: str
     has_permit: bool
     permit_number: Optional[str] = None
+    permit_image: Optional[str] = None
     permit_expiry_date: Optional[date] = None
     created_at: datetime
     updated_at: datetime
